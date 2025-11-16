@@ -54,6 +54,11 @@ class ConditionalVAE(nn.Module):
     def forward(self, x, y):
         """前向传播"""
         ### define your forward function here
+        encoder_mu,encoder_logvar = self.encode(x.reshape(-1,784),y.reshape(-1,10))
+        reparameter = self.reparameterize(encoder_mu,encoder_logvar)
+        decoder = self.decode(reparameter,y.reshape(-1,10))
+        return decoder.reshape(x.shape) ,encoder_mu,encoder_logvar 
+    
 
 def loss_function(recon_x, x, mu, logvar):
     """
@@ -63,3 +68,6 @@ def loss_function(recon_x, x, mu, logvar):
     - mu, logvar: 潜在空间的分布参数
     """
     ### define your loss function here
+    KL = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
+    bce = nn.BCELoss(reduction='sum')
+    return KL + bce(recon_x,x)

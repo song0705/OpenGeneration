@@ -7,6 +7,10 @@ from torch.utils.data import DataLoader
 from torch.nn.functional import one_hot
 from tqdm import tqdm
 import os
+import sys
+
+parent_dir=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(parent_dir)
 
 # 导入我们定义的模型和损失函数
 from models.cvae import ConditionalVAE, loss_function
